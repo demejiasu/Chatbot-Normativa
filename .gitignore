@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.env
+data/*.db
+data/cache/
+.venv/
+venv/
+.pytest_cache/
+data/*.db*
+data/manual/*.html
+data/manual/*.htm
+.claude/

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Asistente de Normatividad Estudiantil · UNAL Manizales</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="encabezado">
+    <h1>Asistente de Normatividad Estudiantil</h1>
+    <p class="sede">Universidad Nacional de Colombia · Sede Manizales</p>
+  </header>
+
+  <main class="chat" id="chat" aria-live="polite">
+    <div class="mensaje asistente">
+      <p>Hola. Te oriento sobre trámites estudiantiles con base en la normatividad
+      de la UNAL. Pregúntame y te responderé citando la norma correspondiente.</p>
+    </div>
+  </main>
+
+  <div class="sugerencias" id="sugerencias" role="group" aria-label="Preguntas sugeridas">
+    <button class="chip">¿Cómo cancelo una asignatura?</button>
+    <button class="chip">¿Qué es la reserva de cupo?</button>
+    <button class="chip">¿Cómo funciona el reingreso?</button>
+    <button class="chip">¿Cuáles son los requisitos de grado?</button>
+  </div>
+
+  <form class="entrada" id="formulario">
+    <label for="pregunta" class="sr-only">Escribe tu pregunta</label>
+    <input id="pregunta" type="text" autocomplete="off"
+           placeholder="Escribe tu pregunta sobre un trámite..." required>
+    <button type="submit" id="enviar">Enviar</button>
+  </form>
+
+  <footer class="aviso">
+    Información orientativa basada en la normatividad consultada. Verifica siempre
+    con tu facultad o la Oficina de Registro y Matrículas antes de realizar un trámite.
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

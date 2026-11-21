@@ -1,0 +1,17 @@
+[
+  {"pregunta": "¿Cómo se adquiere la calidad de estudiante?", "temas": ["calidad", "estudiante", "matricula"]},
+  {"pregunta": "¿Qué pasos sigue la matrícula en cada período académico?", "temas": ["matricula", "periodo", "academico"]},
+  {"pregunta": "¿Puedo cancelar una asignatura y en qué condiciones?", "temas": ["cancelacion", "asignatura"]},
+  {"pregunta": "¿Qué es la reserva de cupo?", "temas": ["reserva", "cupo"]},
+  {"pregunta": "¿Cómo funciona el reingreso a un programa?", "temas": ["reingreso"]},
+  {"pregunta": "¿Cuándo pierdo la calidad de estudiante?", "temas": ["perdida", "calidad", "estudiante"]},
+  {"pregunta": "¿Qué son las calificaciones y cómo se registran?", "temas": ["calificacion", "nota"]},
+  {"pregunta": "¿Cómo presento un reclamo sobre una calificación?", "temas": ["reclamo", "calificacion"]},
+  {"pregunta": "¿Qué requisitos existen para grado?", "temas": ["grado", "requisito"]},
+  {"pregunta": "¿Puedo cambiar de programa o de plan de estudios?", "temas": ["cambio", "programa", "plan"]},
+  {"pregunta": "¿Qué es el promedio aritmético ponderado?", "temas": ["promedio", "ponderado"]},
+  {"pregunta": "¿Cuántos créditos debo inscribir por semestre?", "temas": ["creditos", "inscribir"]},
+  {"pregunta": "¿Qué pasa si repruebo una asignatura obligatoria?", "temas": ["reprobar", "asignatura"]},
+  {"pregunta": "¿Cómo se homologan asignaturas de otra institución?", "temas": ["homologacion", "equivalencia"]},
+  {"pregunta": "¿Qué derechos y deberes tiene un estudiante?", "temas": ["derecho", "deber"]}
+]
