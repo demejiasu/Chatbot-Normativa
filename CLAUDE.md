@@ -61,6 +61,8 @@ nosotros" la completa el equipo.
   cita no coincide exactamente: hacerlo menos rígido (corregir o reintentar una vez).
 - Falta el escudo oficial en `web/assets/escudo-unal.png` y la paleta oficial de Unimedios.
 - Ampliar `eval/preguntas.json` (hoy 15 preguntas).
+- Las normas transitorias de 2021–2022 figuran como vigentes o modificadas y el bot podría
+  presentarlas como aplicables hoy.
 
 ## Definición de terminado
 Pruebas en verde, probado en el navegador si tocó `web/`, y entrada nueva en `docs/prompts/`.
