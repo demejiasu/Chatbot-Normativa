@@ -9,9 +9,13 @@
 """
 from __future__ import annotations
 
+import logging
 import re
 
 from app import config, retriever
+
+# Hijo de "uvicorn.error": sale en la consola del servidor con el mismo formato.
+log = logging.getLogger("uvicorn.error").getChild("agent")
 
 SYSTEM = f"""Eres el asistente de normatividad estudiantil de la Universidad Nacional
 de Colombia, sede Manizales. Conversas con estudiantes sobre sus trámites
@@ -175,6 +179,12 @@ def responder(pregunta: str, ambito: str | None = None,
     try:
         respuesta = _llamar_claude(SYSTEM, pregunta, contexto, historial)
     except Exception as e:  # degradación elegante ante fallo de Claude
+        status = getattr(e, "status_code", None)
+        if status is not None:  # error de la API (401, 429, 529...): una línea basta
+            log.error("Fallo al llamar a Claude: %s (HTTP %s, request_id=%s): %s",
+                      type(e).__name__, status, getattr(e, "request_id", None), e)
+        else:  # red, timeout o bug propio: con traceback
+            log.exception("Fallo al llamar a Claude: %s", type(e).__name__)
         return {
             "respuesta": (
                 "Hubo un problema al generar la respuesta en este momento. "
