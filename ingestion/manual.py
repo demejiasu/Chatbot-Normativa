@@ -38,21 +38,33 @@ def _normaliza(s: str) -> str:
 
 
 def identificar(html: str) -> dict | None:
-    """Encuentra la entrada del SEED a la que corresponde el documento."""
+    """Encuentra la entrada del SEED a la que corresponde el documento.
+
+    El preámbulo suele citar otras normas en sus considerandos ("Que el Acuerdo
+    008 de 2008..."), así que no basta con que el título aparezca: gana la norma
+    cuyo título aparece PRIMERO en el encabezado. La entidad emisora solo
+    desempata cuando el mismo tipo/número/año coincide en la misma posición
+    (p. ej. un Acuerdo 001 de 2009 del CSU y otro del Consejo Académico).
+    """
     encabezado = _normaliza(parse.preambulo(parse.extraer_texto(html))[:3000])
     candidatos = []
     for entry in SEED:
         tipo = "RESOLUCION" if entry["tipo"] == "resolucion" else "ACUERDO"
         num = str(int(entry["numero"]))
-        patron = rf"{tipo}\s+(?:N[OUº°.]*\s*)?0*{num}\s+DE\s+{entry['anio']}"
-        if re.search(patron, encabezado):
+        # Acepta "ACUERDO 044", "ACUERDO No. 044", "ACUERDO Nº 044" y
+        # "ACUERDO NÚMERO 044" (_normaliza ya quitó la tilde: NUMERO).
+        patron = (rf"{tipo}\s+(?:(?:NUMERO|N[OUº°.]*)\s*)?"
+                  rf"0*{num}\s+DE\s+{entry['anio']}")
+        m = re.search(patron, encabezado)
+        if m:
             entidad = _normaliza(entry.get("entidad", ""))
-            candidatos.append((entidad and entidad in encabezado, entry))
+            menciona_entidad = bool(entidad) and entidad in encabezado
+            candidatos.append((m.start(), not menciona_entidad, entry))
     if not candidatos:
         return None
-    # Si el mismo número/año existe en varias entidades, gana la que aparece.
-    candidatos.sort(key=lambda c: c[0], reverse=True)
-    return candidatos[0][1]
+    # Menor posición primero; a igual posición, la entidad mencionada primero.
+    candidatos.sort(key=lambda c: (c[0], c[1]))
+    return candidatos[0][2]
 
 
 def enlaces() -> None:
@@ -60,6 +72,12 @@ def enlaces() -> None:
     print(f"Normas pendientes de descargar ({len(faltan)}):\n")
     for e in faltan:
         print(f"- {titulo_de(e)}\n  {fetch.url_de(e['d_i'])}")
+
+
+def _mismo_contenido(destino: Path, html: str) -> bool:
+    """Compara ignorando saltos de línea (write_text en Windows escribe \\r\\n)."""
+    previo = destino.read_bytes().decode("utf-8", errors="replace")
+    return previo.replace("\r", "") == html.replace("\r", "")
 
 
 def importar() -> None:
@@ -71,6 +89,8 @@ def importar() -> None:
         return
     config.CACHE_DIR.mkdir(parents=True, exist_ok=True)
     importados = 0
+    conflictos = 0
+    vistos: dict[str, str] = {}  # d_i -> nombre del archivo que ya lo ocupó en esta corrida
     for p in archivos:
         html = _leer(p)
         if fetch.es_captcha(html):
@@ -81,9 +101,24 @@ def importar() -> None:
             print(f"  [?] {p.name}: no corresponde a ninguna norma del seed")
             continue
         destino = config.CACHE_DIR / f"doc_{entry['d_i']}.html"
+        if entry["d_i"] in vistos:
+            conflictos += 1
+            print(f"  [conflicto] {p.name} y {vistos[entry['d_i']]} se identifican como "
+                  f"{titulo_de(entry)}. Se conserva {vistos[entry['d_i']]}; "
+                  f"revisa cuál es el correcto.")
+            continue
+        if destino.exists() and not _mismo_contenido(destino, html):
+            conflictos += 1
+            print(f"  [conflicto] {p.name} -> {titulo_de(entry)}: ya existe {destino.name} "
+                  f"en el caché con otro contenido. No se sobrescribe; si el nuevo es el "
+                  f"correcto, borra {destino.name} a mano y vuelve a importar.")
+            continue
+        vistos[entry["d_i"]] = p.name
         destino.write_text(html, encoding="utf-8")
         importados += 1
         print(f"  [ok] {p.name} -> {titulo_de(entry)}")
+    if conflictos:
+        print(f"\nConflictos sin resolver: {conflictos} (no se sobrescribió nada).")
     print(f"\nImportados: {importados}/{len(archivos)}. Re-ingiriendo...\n")
     if importados:
         ingerir_todo()
