@@ -58,7 +58,6 @@ nosotros" la completa el equipo.
 - `app/embeddings.py` usa un hash local, no semántico: cambiar por un proveedor real.
 - `validar_atribucion()` en `app/agent.py` reemplaza respuestas buenas por un texto fijo cuando una
   cita no coincide exactamente: hacerlo menos rígido (corregir o reintentar una vez).
-- La app no crea las tablas al arrancar con la base vacía.
 - Falta el escudo oficial en `web/assets/escudo-unal.png` y la paleta oficial de Unimedios.
 - Ampliar `eval/preguntas.json` (hoy 15 preguntas).
 
