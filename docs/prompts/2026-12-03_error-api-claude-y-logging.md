@@ -33,7 +33,12 @@ Ronda 2:
 
 **Observación durante la ronda 2:** `.env` se modificó a las 22:37. La clave nueva **sí tiene el prefijo `sk-ant-`**, pero la API la sigue rechazando: HTTP 401, ahora con el mensaje `invalid x-api-key` (por ejemplo, `req_011ChfzigTJbFtLwns3J7pPm`). El cambio de mensaje, de "bearer token" a "x-api-key", indica que el SDK ya la envía como clave de API de Anthropic, pero la clave en sí no es válida.
 
-**Qué revisamos o corregimos nosotros:** (lo completa el equipo)
+**Qué revisamos o corregimos nosotros:**
+- Notamos que /chat respondía 200 con un texto genérico y la consola no mostraba nada: el error se perdía.
+- Pedimos diagnosticar sin modificar código antes de cambiar nada.
+- Descubrimos que /health daba un falso positivo: solo verifica que la clave no esté vacía.
+- Aprobamos el log con dos ramas y exigimos que la clave nunca aparezca en él.
+- Causa final: la clave compartida por el profesor para experimentar fue desactivada. No era un error del código.
 
 **Archivos modificados:** `app/agent.py` (logger y registro en el `except`), `tests/test_agent.py` (2 pruebas nuevas), `docs/prompts/2026-12-03_error-api-claude-y-logging.md` (nuevo). `.env` lo cambió el equipo, no Claude Code. Sin commit.
 
