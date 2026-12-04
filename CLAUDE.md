@@ -53,8 +53,9 @@ falló. No inventes resultados: si algo no se probó, dilo. La sección "Qué re
 nosotros" la completa el equipo.
 
 ## Pendientes conocidos
-- Ingesta: el SEED tiene 30 normas; casi todas faltan por importar a mano.
-- `identificar()` en `ingestion/manual.py` confunde normas que se citan entre sí.
+- Ingesta: las 30 normas del SEED ya se importaron (447 fragmentos), pero data/ no se versiona;
+  cada integrante debe tener los HTML en data/manual/ y correr python -m ingestion.manual, o
+  recibir la base por otro medio.
 - `app/embeddings.py` usa un hash local, no semántico: cambiar por un proveedor real.
 - `validar_atribucion()` en `app/agent.py` reemplaza respuestas buenas por un texto fijo cuando una
   cita no coincide exactamente: hacerlo menos rígido (corregir o reintentar una vez).

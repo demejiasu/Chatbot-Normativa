@@ -33,5 +33,6 @@ Ronda 3:
 
 **Resultado:** funcionó a medias. `python -m pytest -q` da 23 pasadas y 5 errores. Los 5 errores son de `tests/test_retriever.py` (`no such table: fragmentos`), ya estaban antes de este cambio y corresponden al pendiente de que la app no crea las tablas con la base vacía. Pendiente:
 - No se ejecutó la ingesta ni se probó con el `acuerdo_044.html` real. El arreglo solo está probado con textos de ejemplo.
+  - **Actualización:** se confirmó con los archivos reales al importar (ver `2026-12-03_importacion-y-re-articulo.md`). `python -m ingestion.manual` identificó bien los 30 archivos de `data/manual/`, sin `[conflicto]` ni `[?]`, y "Acuerdo 044 de 2009.html" quedó como el Acuerdo 044 de 2009 del CSU, no como el 008.
 - Falta verificar el formato real del encabezado del 044 y de las demás normas, por ejemplo si alguna usa "No." pegado al número o "NÚM.".
 - Si alguna página guardada trae antes del título un menú o encabezado del sitio que cita otra norma, la regla de la posición elegiría mal. Hay que revisarlo cuando se importen las normas reales.
