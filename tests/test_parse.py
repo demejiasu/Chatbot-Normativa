@@ -55,3 +55,32 @@ def test_chunk_divide_articulos_largos():
     chunks = parse.chunk_por_articulo(largo, max_chars=500)
     assert len(chunks) > 1
     assert all(c["articulo"] == "9" for c in chunks)
+
+
+# Formato real de normas que daban 0 fragmentos (044 de 2009, 040 de 2012,
+# R037 de 2010...): "Artículo" con mayúscula inicial, a veces con el número
+# separado por un ancla HTML. Las líneas que empiezan en minúscula son
+# continuación de texto, no encabezados.
+HTML_ARTICULO_TITULO = """<html><body>
+<P align=center>ACUERDA:</P>
+<P align=justify><B>Artículo 1. Campo de aplicación.</B> Rige para los estudiantes.</P>
+<P align=justify><B>Artículo&nbsp;<A id=sp1 name=2>&nbsp;</A>2.</B> Modificar el parágrafo del
+artículo <A href="../normas/Norma1.jsp?i=34983#42">42</A> del Acuerdo 008 de 2008.</P>
+<P>Lo anterior, conforme al</P>
+<P>artículo 33 y el 34 del Estatuto.</P>
+<P align=justify><B>Artículo 3.</B> El presente acuerdo rige a partir de su publicación.</P>
+</body></html>"""
+
+
+def test_chunk_reconoce_articulo_con_mayuscula_inicial():
+    texto = parse.extraer_texto(HTML_ARTICULO_TITULO)
+    chunks = parse.chunk_por_articulo(texto)
+    assert [c["articulo"] for c in chunks] == ["1", "2", "3"]
+    # La línea "artículo 33 y el 34" queda dentro del artículo 2, no lo parte.
+    art2 = next(c for c in chunks if c["articulo"] == "2")
+    assert "artículo 33 y el 34" in art2["texto"]
+
+
+def test_preambulo_corta_en_articulo_con_mayuscula_inicial():
+    texto = parse.extraer_texto(HTML_ARTICULO_TITULO)
+    assert parse.preambulo(texto).strip() == "ACUERDA:"

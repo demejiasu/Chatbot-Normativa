@@ -14,9 +14,13 @@ import re
 
 from bs4 import BeautifulSoup
 
-# Encabezado de artículo: solo al inicio de línea y en mayúsculas, para no
-# confundir con referencias inline como "del artículo 1".
-RE_ARTICULO = re.compile(r"(?:^|\n)\s*ART[ÍI]CULO\s+(\d+[A-Za-z]?)\s*\.?", re.MULTILINE)
+# Encabezado de artículo: solo al inicio de línea y con "A" mayúscula
+# ("ARTÍCULO 1." o "Artículo 1."), para no confundir con referencias inline
+# como "del artículo 1" ni con líneas de continuación que empiezan en
+# minúscula ("artículo 33 y el..."). \s+ cruza saltos de línea: cubre
+# "Artículo&nbsp;<A>&nbsp;</A>1." que extraer_texto deja en dos líneas.
+RE_ARTICULO = re.compile(
+    r"(?:^|\n)\s*A(?:RT[ÍI]CULO|rt[íi]culo)\s+(\d+[A-Za-z]?)\s*\.?", re.MULTILINE)
 RE_CAPITULO = re.compile(r"\b(CAP[ÍI]TULO|T[ÍI]TULO)\s+([IVXLC]+|\d+)\b", re.IGNORECASE)
 RE_REF_CRUZADA = re.compile(r"art[íi]culos?\s+(\d+[A-Za-z]?)", re.IGNORECASE)
 
