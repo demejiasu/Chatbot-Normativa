@@ -14,9 +14,17 @@ import re
 
 from bs4 import BeautifulSoup
 
-# Encabezado de artículo: solo al inicio de línea y en mayúsculas, para no
-# confundir con referencias inline como "del artículo 1".
-RE_ARTICULO = re.compile(r"(?:^|\n)\s*ART[ÍI]CULO\s+(\d+[A-Za-z]?)\s*\.?", re.MULTILINE)
+# Encabezado de artículo, siempre al inicio de línea para no confundirlo con
+# referencias inline como "del artículo 1". Dos formas:
+# - "ARTÍCULO N" en mayúsculas (formato del Acuerdo 008 de 2008);
+# - "Artículo N." en tipo oración, que exige el punto (o ':' '-') tras el número
+#   para no tomar líneas como "Artículo 1 del Acuerdo ...". El número puede venir
+#   en la línea siguiente ("Artículo\n56.") por cómo el navegador guarda la página.
+RE_ARTICULO = re.compile(
+    r"(?:^|\n)\s*(?:ART[ÍI]CULO\s+(\d+[A-Za-z]?)\s*\.?"
+    r"|Art[íi]culo\s+(\d+[A-Za-z]?)\s*[°º]?(?=\s*[.:\-–])\s*[.:\-–]?)",
+    re.MULTILINE,
+)
 RE_CAPITULO = re.compile(r"\b(CAP[ÍI]TULO|T[ÍI]TULO)\s+([IVXLC]+|\d+)\b", re.IGNORECASE)
 RE_REF_CRUZADA = re.compile(r"art[íi]culos?\s+(\d+[A-Za-z]?)", re.IGNORECASE)
 
@@ -70,10 +78,13 @@ def chunk_por_articulo(texto: str, max_chars: int = 2000) -> list[dict]:
     """Devuelve lista de {articulo, capitulo, texto, referencias}."""
     chunks: list[dict] = []
     capitulo_actual = ""
-    # Partir en las fronteras de 'ARTÍCULO N'.
-    piezas = RE_ARTICULO.split(texto)
-    # split con 1 grupo produce: [preambulo, num1, cuerpo1, num2, cuerpo2, ...]
-    preambulo = piezas[0]
+    # Partir en las fronteras de 'ARTÍCULO N': [preambulo, (num1, cuerpo1), ...]
+    encabezados = list(RE_ARTICULO.finditer(texto))
+    preambulo = texto[: encabezados[0].start()] if encabezados else texto
+    piezas = [""]
+    for k, m in enumerate(encabezados):
+        fin = encabezados[k + 1].start() if k + 1 < len(encabezados) else len(texto)
+        piezas += [m.group(1) or m.group(2), texto[m.end():fin]]
     m_cap = list(RE_CAPITULO.finditer(preambulo))
     if m_cap:
         capitulo_actual = m_cap[-1].group(0)

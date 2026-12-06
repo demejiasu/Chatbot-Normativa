@@ -1,4 +1,4 @@
-"""Agente RAG con Claude (Fase 2) + validación de atribución (Fase 2b).
+"""Agente RAG con un LLM (Ollama local o Claude) (Fase 2) + validación de atribución (Fase 2b).
 
 - Construye un prompt que obliga a responder SOLO con los fragmentos recuperados,
   citar norma + artículo, advertir vigencia, abstenerse si no hay base, y pedir
@@ -106,11 +106,9 @@ def validar_atribucion(respuesta: str, hits: list[dict]) -> tuple[bool, list[dic
     return todas_ok, fuentes
 
 
-def _llamar_claude(system: str, pregunta: str, contexto: str,
-                   historial: list[dict] | None = None) -> str:
-    import anthropic
-
-    # Historial previo como turnos alternos user/assistant (la API lo exige).
+def _construir_mensajes(pregunta: str, contexto: str,
+                        historial: list[dict] | None = None) -> list[dict]:
+    """Historial previo como turnos alternos user/assistant + el turno actual."""
     mensajes: list[dict] = []
     for m in historial or []:
         rol = "user" if m["rol"] == "usuario" else "assistant"
@@ -125,6 +123,11 @@ def _llamar_claude(system: str, pregunta: str, contexto: str,
         mensajes[-1]["content"] += "\n\n" + turno
     else:
         mensajes.append({"role": "user", "content": turno})
+    return mensajes
+
+
+def _llamar_claude(system: str, mensajes: list[dict]) -> str:
+    import anthropic
 
     client = anthropic.Anthropic(api_key=config.ANTHROPIC_API_KEY)
     msg = client.messages.create(
@@ -134,6 +137,32 @@ def _llamar_claude(system: str, pregunta: str, contexto: str,
         messages=mensajes,
     )
     return "".join(b.text for b in msg.content if b.type == "text")
+
+
+def _llamar_ollama(system: str, mensajes: list[dict]) -> str:
+    import httpx
+
+    r = httpx.post(
+        f"{config.OLLAMA_URL}/api/chat",
+        json={
+            "model": config.OLLAMA_MODEL,
+            "messages": [{"role": "system", "content": system}, *mensajes],
+            "stream": False,
+            # Temperatura baja: en dominio legal queremos fidelidad, no creatividad.
+            "options": {"temperature": 0.1, "num_ctx": 8192, "num_predict": 1024},
+        },
+        timeout=config.OLLAMA_TIMEOUT_SEG,
+    )
+    r.raise_for_status()
+    return r.json()["message"]["content"]
+
+
+def _llamar_llm(system: str, pregunta: str, contexto: str,
+                historial: list[dict] | None = None) -> str:
+    mensajes = _construir_mensajes(pregunta, contexto, historial)
+    if config.LLM_PROVIDER == "claude":
+        return _llamar_claude(system, mensajes)
+    return _llamar_ollama(system, mensajes)
 
 
 ABSTENCION = (
@@ -158,12 +187,12 @@ def responder(pregunta: str, ambito: str | None = None,
     usados = [{"fragmento_id": h["fragmento_id"], "articulo": h["articulo"],
                "score": round(h.get("score_fusion", 0.0), 4)} for h in hits]
 
-    if not config.ANTHROPIC_API_KEY:
+    if not config.llm_disponible():
         return {
             "respuesta": (
-                "Modo sin clave de API: no puedo generar la redacción final, pero "
+                "Modo sin modelo de lenguaje: no puedo generar la redacción final, pero "
                 "recuperé los fragmentos normativos relevantes (ver fuentes). "
-                "Configura ANTHROPIC_API_KEY para respuestas completas."
+                "Configura LLM_PROVIDER=ollama (o una ANTHROPIC_API_KEY) para respuestas completas."
             ),
             "fuentes": [{"norma": h["titulo"], "articulo": h["articulo"],
                          "url": h["url_origen"], "estado_vigencia": h["estado_vigencia"]}
@@ -173,8 +202,8 @@ def responder(pregunta: str, ambito: str | None = None,
         }
 
     try:
-        respuesta = _llamar_claude(SYSTEM, pregunta, contexto, historial)
-    except Exception as e:  # degradación elegante ante fallo de Claude
+        respuesta = _llamar_llm(SYSTEM, pregunta, contexto, historial)
+    except Exception as e:  # degradación elegante ante fallo del LLM
         return {
             "respuesta": (
                 "Hubo un problema al generar la respuesta en este momento. "
