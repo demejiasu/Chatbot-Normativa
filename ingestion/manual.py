@@ -39,20 +39,31 @@ def _normaliza(s: str) -> str:
 
 def identificar(html: str) -> dict | None:
     """Encuentra la entrada del SEED a la que corresponde el documento."""
+    # 1) Lo más fiable: el navegador anota la URL de origen al guardar la página
+    #    ("<!-- saved from url=(NN)https://...doc.jsp?d_i=NNN -->").
+    m = re.search(r"saved from url=\(\d+\)\S*?[?&]d_i=(\d+)", html[:2000])
+    if m:
+        por_id = {e["d_i"]: e for e in SEED}
+        if m.group(1) in por_id:
+            return por_id[m.group(1)]
+    # 2) Respaldo: el título de la norma en el encabezado. Muchas normas citan
+    #    otras (p. ej. el Acuerdo 008 de 2008) en su preámbulo, así que gana la
+    #    mención que aparece PRIMERO, no la primera entrada del SEED que coincida.
     encabezado = _normaliza(parse.preambulo(parse.extraer_texto(html))[:3000])
     candidatos = []
     for entry in SEED:
         tipo = "RESOLUCION" if entry["tipo"] == "resolucion" else "ACUERDO"
         num = str(int(entry["numero"]))
         patron = rf"{tipo}\s+(?:N[OUº°.]*\s*)?0*{num}\s+DE\s+{entry['anio']}"
-        if re.search(patron, encabezado):
+        hallado = re.search(patron, encabezado)
+        if hallado:
             entidad = _normaliza(entry.get("entidad", ""))
-            candidatos.append((entidad and entidad in encabezado, entry))
+            # Si el mismo número/año existe en varias entidades, gana la que aparece.
+            candidatos.append((hallado.start(), not (entidad and entidad in encabezado), entry))
     if not candidatos:
         return None
-    # Si el mismo número/año existe en varias entidades, gana la que aparece.
-    candidatos.sort(key=lambda c: c[0], reverse=True)
-    return candidatos[0][1]
+    candidatos.sort(key=lambda c: (c[0], c[1]))
+    return candidatos[0][2]
 
 
 def enlaces() -> None:

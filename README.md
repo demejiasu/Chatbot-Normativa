@@ -22,7 +22,8 @@ El plan completo (arquitectura, fases, riesgos) está en [`plan.md`](plan.md).
 ## Requisitos
 
 - Python 3.11+
-- Una clave de API de Anthropic (Claude) para las respuestas completas.
+- [Ollama](https://ollama.com) con un modelo descargado (por defecto `llama3`), o
+  bien una clave de API de Anthropic (`LLM_PROVIDER=claude`).
 
 ## Instalación
 
@@ -36,7 +37,10 @@ python -m pip install -r requirements.txt
 Copy-Item .env.example .env
 ```
 
-Edita `.env` y coloca tu clave de Claude en `ANTHROPIC_API_KEY`.
+Por defecto el chat usa Ollama en local (`LLM_PROVIDER=ollama`, `OLLAMA_MODEL=llama3`).
+Asegúrate de que Ollama esté corriendo (`ollama list`). En CPU, un modelo de 8B puede
+tardar minutos por respuesta; un modelo de 3B (p. ej. `qwen2.5:3b`) es bastante más rápido.
+Para usar Claude, pon `LLM_PROVIDER=claude` y tu clave en `ANTHROPIC_API_KEY`.
 Nunca subas `.env` a git (ya está en `.gitignore`).
 
 > Seguridad: si una clave se expone (por ejemplo, pegada en un chat), revócala en

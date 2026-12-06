@@ -36,8 +36,9 @@ def health() -> dict:
     return {
         "status": "ok",
         "fragmentos": db.contar_fragmentos(),
-        "modelo": config.CLAUDE_MODEL,
-        "api_key_configurada": bool(config.ANTHROPIC_API_KEY),
+        "proveedor_llm": config.LLM_PROVIDER,
+        "modelo": config.modelo_activo(),
+        "llm_disponible": config.llm_disponible(),
     }
 
 
