@@ -14,6 +14,8 @@ import re
 
 from bs4 import BeautifulSoup
 
+from app.citas import RE_CITA_ARTICULOS, articulos_citados
+
 # Encabezado de artículo, siempre al inicio de línea para no confundirlo con
 # referencias inline como "del artículo 1". Dos formas:
 # - "ARTÍCULO N" en mayúsculas (formato del Acuerdo 008 de 2008);
@@ -22,11 +24,33 @@ from bs4 import BeautifulSoup
 #   en la línea siguiente ("Artículo\n56.") por cómo el navegador guarda la página.
 RE_ARTICULO = re.compile(
     r"(?:^|\n)\s*(?:ART[ÍI]CULO\s+(\d+[A-Za-z]?)\s*\.?"
-    r"|Art[íi]culo\s+(\d+[A-Za-z]?)\s*[°º]?(?=\s*[.:\-–])\s*[.:\-–]?)",
+    r"|Art[íi]culo\s+(\d+[A-Za-z]?)\s*[°º]?(?=\s*[.:\-–(])\s*[.:\-–]?)",
     re.MULTILINE,
 )
 RE_CAPITULO = re.compile(r"\b(CAP[ÍI]TULO|T[ÍI]TULO)\s+([IVXLC]+|\d+)\b", re.IGNORECASE)
-RE_REF_CRUZADA = re.compile(r"art[íi]culos?\s+(\d+[A-Za-z]?)", re.IGNORECASE)
+
+# Una cita de artículos seguida de otra norma ("…15 y 16 del Acuerdo 8 de 2008",
+# "…1 y 3 de la Resolución…", "arts. 1 a 9, Acuerdo CA 070…") apunta a ESA
+# norma, no a la que se está partiendo. La expansión de contexto busca dentro de
+# la misma norma, así que esas referencias traerían un artículo equivocado.
+# Las internas ("de este estatuto", "del presente Acuerdo") se conservan porque
+# no casan con este patrón. El " a N" opcional solo salta un rango ("1 a 9"):
+# no lo resuelve (pendiente).
+RE_NORMA_EXTERNA = re.compile(
+    r"\s*(?:a\s+\d+[A-Za-z]?\s*)?,?\s*(?:del|de\s+la|de\s+los|de\s+las|de)?\s*"
+    r"(?:Acuerdo|Resoluci[óo]n|Decreto|Ley|Circular)\b",
+    re.IGNORECASE,
+)
+
+
+def referencias_internas(cuerpo: str, num: str) -> list[str]:
+    """Artículos de la MISMA norma citados en `cuerpo` (sin el propio `num`)."""
+    refs: set[str] = set()
+    for m in RE_CITA_ARTICULOS.finditer(cuerpo):
+        if RE_NORMA_EXTERNA.match(cuerpo, m.end()):
+            continue
+        refs.update(articulos_citados(m.group(0)))
+    return sorted(refs - {num})
 
 RE_RELACION = re.compile(
     r"(Modificad[oa]|Reglamentad[oa]|Derogad[oa]|Adicionad[oa]|Suspendid[oa]|Sustituid[oa])"
@@ -100,7 +124,7 @@ def chunk_por_articulo(texto: str, max_chars: int = 2000) -> list[dict]:
             capitulo_actual = cap_local
 
         cuerpo_limpio = cuerpo.strip()
-        referencias = sorted(set(RE_REF_CRUZADA.findall(cuerpo_limpio)) - {num})
+        referencias = referencias_internas(cuerpo_limpio, num)
 
         texto_frag = f"ARTÍCULO {num}. {cuerpo_limpio}"
         # Política de tamaño: dividir artículos largos por parágrafos/frases.

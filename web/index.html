@@ -1,42 +1,232 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-CO">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Asistente de Normatividad Estudiantil · UNAL Manizales</title>
+  <title>Normativa estudiantil · UNAL Sede Manizales · Berraquito</title>
+  <meta name="description" content="Encuentra la normativa y los procesos académicos de la Universidad Nacional de Colombia Sede Manizales con ayuda de Berraquito.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" type="image/png" href="/static/assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Respaldo tipográfico. La fuente oficial es Ancízar Sans (ver README_INTERFAZ.md). -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap">
   <link rel="stylesheet" href="/static/styles.css">
+  <script>
+    // Aplica el tema guardado antes de pintar para evitar parpadeos.
+    try {
+      var t = localStorage.getItem("berraquito-tema");
+      if (t === "claro" || t === "oscuro") document.documentElement.dataset.tema = t;
+    } catch (e) {}
+  </script>
 </head>
 <body>
-  <header class="encabezado">
-    <h1>Asistente de Normatividad Estudiantil</h1>
-    <p class="sede">Universidad Nacional de Colombia · Sede Manizales</p>
-  </header>
+  <a class="salto" href="#contenido">Saltar al contenido</a>
 
-  <main class="chat" id="chat" aria-live="polite">
-    <div class="mensaje asistente">
-      <p>Hola. Te oriento sobre trámites estudiantiles con base en la normatividad
-      de la UNAL. Pregúntame y te responderé citando la norma correspondiente.</p>
+  <!-- Barra superior: selector de audiencia -->
+  <div class="barra-audiencia">
+    <div class="contenedor barra-audiencia__fila">
+      <span class="barra-audiencia__etiqueta" id="etiqueta-audiencia">Soy:</span>
+      <div class="audiencia" role="group" aria-labelledby="etiqueta-audiencia">
+        <button type="button" class="audiencia__op" aria-pressed="true" data-audiencia="Estudiante">Estudiante</button>
+        <button type="button" class="audiencia__op" aria-pressed="false" data-audiencia="Aspirante">Aspirante</button>
+        <button type="button" class="audiencia__op" aria-pressed="false" data-audiencia="Docente">Docente</button>
+        <button type="button" class="audiencia__op" aria-pressed="false" data-audiencia="Administrativo">Administrativo</button>
+        <button type="button" class="audiencia__op" aria-pressed="false" data-audiencia="Egresado">Egresado</button>
+      </div>
+      <p class="audiencia__nota" id="nota-audiencia" role="status" hidden>
+        Por ahora el contenido está pensado para estudiantes.
+      </p>
     </div>
-  </main>
-
-  <div class="sugerencias" id="sugerencias" role="group" aria-label="Preguntas sugeridas">
-    <button class="chip">¿Cómo cancelo una asignatura?</button>
-    <button class="chip">¿Qué es la reserva de cupo?</button>
-    <button class="chip">¿Cómo funciona el reingreso?</button>
-    <button class="chip">¿Cuáles son los requisitos de grado?</button>
   </div>
 
-  <form class="entrada" id="formulario">
-    <label for="pregunta" class="sr-only">Escribe tu pregunta</label>
-    <input id="pregunta" type="text" autocomplete="off"
-           placeholder="Escribe tu pregunta sobre un trámite..." required>
-    <button type="submit" id="enviar">Enviar</button>
-  </form>
+  <!-- Cabecera -->
+  <header class="cabecera">
+    <div class="contenedor cabecera__fila">
+      <a class="firma" href="#inicio" aria-label="Universidad Nacional de Colombia, Sede Manizales. Ir al inicio">
+        <!-- Escudo oficial: copiar el archivo oficial a /web/assets/escudo-unal.png (o .svg). No redibujar. -->
+        <span class="escudo-caja">
+          <img class="escudo" src="/static/assets/escudo-unal.png" alt="Escudo de la Universidad Nacional de Colombia" height="56"
+               onerror="this.closest('.escudo-caja').remove()">
+        </span>
+        <span class="firma__texto">
+          <span class="firma__nombre">Universidad <strong>Nacional</strong> de Colombia</span>
+          <span class="firma__sede">Sede Manizales</span>
+        </span>
+      </a>
+      <nav class="nav" aria-label="Navegación principal">
+        <a href="#temas">Temas frecuentes</a>
+        <a href="#como-funciona">Cómo funciona</a>
+        <button type="button" class="tema-btn" id="tema-btn" aria-pressed="false" aria-label="Cambiar a modo oscuro">
+          <span aria-hidden="true" id="tema-icono">☾</span>
+        </button>
+      </nav>
+    </div>
+  </header>
 
-  <footer class="aviso">
-    Información orientativa basada en la normatividad consultada. Verifica siempre
-    con tu facultad o la Oficina de Registro y Matrículas antes de realizar un trámite.
+  <main id="contenido">
+    <!-- Sección principal -->
+    <section class="hero" id="inicio" aria-labelledby="hero-titulo">
+      <div class="contenedor hero__fila">
+        <div class="hero__texto">
+          <p class="etiqueta">Normativa estudiantil · Sede Manizales</p>
+          <h1 id="hero-titulo">Bienvenidos. Aquí encuentran la norma que necesitan.</h1>
+          <p class="hero__apoyo">
+            Pregunta por matrícula, evaluaciones, reintegros, trabajos de grado o cualquier proceso de la
+            Universidad Nacional de Colombia Sede Manizales. Berraquito te responde y te lleva al documento oficial.
+          </p>
+
+          <form class="buscador" id="buscador" role="search">
+            <label for="buscador-campo" class="sr-only">Escribe tu pregunta sobre un trámite o una norma</label>
+            <input id="buscador-campo" name="q" type="search" autocomplete="off"
+                   placeholder="¿Cómo cancelo una asignatura?" required>
+            <button type="submit" class="boton">Preguntar</button>
+          </form>
+
+          <div class="atajos" role="group" aria-label="Atajos">
+            <span class="atajos__etq">Atajos:</span>
+            <button type="button" class="atajo" data-pregunta="¿Cómo cancelo una asignatura?">Cancelar asignatura</button>
+            <button type="button" class="atajo" data-pregunta="¿Qué es el P.A.P.A. y cómo se calcula?">P.A.P.A.</button>
+            <button type="button" class="atajo" data-pregunta="¿Cómo solicito el reintegro?">Reintegro</button>
+            <button type="button" class="atajo" data-pregunta="¿Cómo funciona el trabajo de grado?">Trabajo de grado</button>
+          </div>
+        </div>
+
+        <figure class="hero__figura">
+          <img src="/static/assets/berraquito-alas.jpg" width="684" height="860"
+               alt="Berraquito, el barranquero, con las alas abiertas">
+          <figcaption class="hero__etiqueta">Berraquito</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Temas frecuentes -->
+    <section class="seccion" id="temas" aria-labelledby="temas-titulo">
+      <div class="contenedor">
+        <h2 id="temas-titulo">Temas frecuentes</h2>
+        <p class="seccion__apoyo">Elige un tema y Berraquito abre la conversación con esa pregunta.</p>
+        <ul class="tarjetas">
+          <li><button type="button" class="tarjeta" data-pregunta="¿Cómo funcionan la matrícula y la reserva de cupo?">
+            <span class="tarjeta__cat">Matrícula</span>
+            <span class="tarjeta__titulo">Matrícula y reserva de cupo</span>
+            <span class="tarjeta__accion">Preguntar a Berraquito <span aria-hidden="true">→</span></span>
+          </button></li>
+          <li><button type="button" class="tarjeta" data-pregunta="¿Cómo se calcula el P.A.P.A. y cómo pido la revisión de una calificación?">
+            <span class="tarjeta__cat">Evaluaciones</span>
+            <span class="tarjeta__titulo">Calificaciones, revisión y P.A.P.A.</span>
+            <span class="tarjeta__accion">Preguntar a Berraquito <span aria-hidden="true">→</span></span>
+          </button></li>
+          <li><button type="button" class="tarjeta" data-pregunta="¿Cómo funcionan el reintegro, la cancelación de asignaturas y el retiro?">
+            <span class="tarjeta__cat">Procesos académicos</span>
+            <span class="tarjeta__titulo">Reintegro, cancelación y retiro</span>
+            <span class="tarjeta__accion">Preguntar a Berraquito <span aria-hidden="true">→</span></span>
+          </button></li>
+          <li><button type="button" class="tarjeta" data-pregunta="¿Qué necesito para el trabajo de grado y la titulación?">
+            <span class="tarjeta__cat">Grado</span>
+            <span class="tarjeta__titulo">Trabajo de grado y titulación</span>
+            <span class="tarjeta__accion">Preguntar a Berraquito <span aria-hidden="true">→</span></span>
+          </button></li>
+          <li><button type="button" class="tarjeta" data-pregunta="¿Qué apoyos ofrece el bienestar universitario a los estudiantes?">
+            <span class="tarjeta__cat">Bienestar</span>
+            <span class="tarjeta__titulo">Apoyos y bienestar universitario</span>
+            <span class="tarjeta__accion">Preguntar a Berraquito <span aria-hidden="true">→</span></span>
+          </button></li>
+          <li><button type="button" class="tarjeta" data-pregunta="¿Cuáles son mis derechos y deberes como estudiante y cómo funciona el régimen disciplinario?">
+            <span class="tarjeta__cat">Convivencia</span>
+            <span class="tarjeta__titulo">Derechos, deberes y régimen disciplinario</span>
+            <span class="tarjeta__accion">Preguntar a Berraquito <span aria-hidden="true">→</span></span>
+          </button></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Qué es la aplicación -->
+    <section class="seccion seccion--suave" id="como-funciona" aria-labelledby="que-es-titulo">
+      <div class="contenedor que-es">
+        <div>
+          <h2 id="que-es-titulo">Qué es la aplicación</h2>
+          <p>
+            Esta aplicación reúne la normativa y los procedimientos académicos y administrativos de la
+            Universidad Nacional de Colombia Sede Manizales, y la pone al alcance de los estudiantes con
+            lenguaje claro. Puedes buscar por tema o conversar con Berraquito, el asistente de la sede. Él
+            entiende tu pregunta, te explica la regla aplicable y te indica la fuente: acuerdo, resolución
+            o circular, con su enlace oficial.
+          </p>
+          <p class="aviso-caja">
+            <strong>Berraquito orienta, no reemplaza la norma.</strong> Para decisiones que te afecten,
+            confirma siempre en el documento oficial o con tu Secretaría de Facultad.
+          </p>
+        </div>
+        <ol class="pasos">
+          <li><span class="paso__num" aria-hidden="true">1</span><span><strong>Busca o pregunta.</strong> Escribe tu duda o elige un tema.</span></li>
+          <li><span class="paso__num" aria-hidden="true">2</span><span><strong>Recibe una respuesta clara.</strong> Sin tecnicismos innecesarios.</span></li>
+          <li><span class="paso__num" aria-hidden="true">3</span><span><strong>Consulta la fuente oficial.</strong> Cada respuesta trae su enlace.</span></li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor pie__fila">
+      <p class="pie__firma">Universidad <strong>Nacional</strong> de Colombia · Sede Manizales</p>
+      <p class="pie__nota">
+        Información orientativa. El texto vigente de cada norma está en el
+        <a href="https://legal.unal.edu.co/rlunal/home/" target="_blank" rel="noopener">Régimen Legal de la UNAL<span class="sr-only"> (se abre en una pestaña nueva)</span></a>.
+      </p>
+    </div>
   </footer>
+
+  <!-- ===== Chatbot Berraquito ===== -->
+  <div class="widget" id="widget">
+    <div class="globo" id="globo" hidden>
+      <p id="globo-texto">¡Hola! Soy Berraquito. Pregúntame por la normativa de la sede.</p>
+      <button type="button" class="globo__cerrar" id="globo-cerrar" aria-label="Cerrar el saludo">×</button>
+    </div>
+
+    <section class="ventana" id="ventana" role="dialog" aria-labelledby="ventana-nombre" aria-describedby="ventana-estado" hidden>
+      <header class="ventana__cab">
+        <span class="avatar avatar--sm">
+          <video class="video-berraquito" muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1"
+                 poster="/static/assets/berraquito-poster.jpg">
+            <source src="/static/assets/berraquito-saludo.mp4" type="video/mp4">
+          </video>
+        </span>
+        <div class="ventana__titulos">
+          <h2 id="ventana-nombre">Berraquito</h2>
+          <p id="ventana-estado">Asistente de normativa · UNAL Manizales</p>
+        </div>
+        <button type="button" class="ventana__cerrar" id="ventana-cerrar" aria-label="Cerrar la conversación con Berraquito">
+          <span aria-hidden="true">×</span>
+        </button>
+      </header>
+
+      <p class="demo-aviso" id="demo-aviso" hidden>Respuestas de ejemplo</p>
+
+      <div class="mensajes" id="mensajes" role="log" aria-live="polite" aria-relevant="additions" aria-label="Conversación con Berraquito" tabindex="0"></div>
+
+      <div class="rapidas" id="rapidas" role="group" aria-label="Preguntas rápidas"></div>
+
+      <form class="entrada" id="entrada" autocomplete="off">
+        <label for="entrada-campo" class="sr-only">Escribe tu pregunta para Berraquito</label>
+        <input id="entrada-campo" type="text" placeholder="Escribe tu pregunta…" maxlength="500" required>
+        <button type="submit" class="enviar" id="enviar" aria-label="Enviar pregunta">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z"/></svg>
+        </button>
+      </form>
+      <p class="ventana__aviso">Berraquito orienta y no reemplaza el documento oficial.</p>
+    </section>
+
+    <button type="button" class="lanzador" id="lanzador" aria-label="Abrir el chat con Berraquito, asistente de normativa" aria-haspopup="dialog" aria-expanded="false" aria-controls="ventana">
+      <span class="lanzador__onda" aria-hidden="true"></span>
+      <span class="avatar avatar--lg">
+        <video class="video-berraquito" muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1"
+               poster="/static/assets/berraquito-poster.jpg">
+          <source src="/static/assets/berraquito-saludo.mp4" type="video/mp4">
+        </video>
+      </span>
+      <span class="lanzador__punto" id="lanzador-punto" aria-hidden="true"></span>
+    </button>
+  </div>
 
   <script src="/static/app.js"></script>
 </body>

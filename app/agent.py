@@ -9,9 +9,14 @@
 """
 from __future__ import annotations
 
+import logging
 import re
 
 from app import config, retriever
+from app.citas import articulos_citados
+
+# Hijo de "uvicorn.error": sale en la consola del servidor con el mismo formato.
+log = logging.getLogger("uvicorn.error").getChild("agent")
 
 SYSTEM = f"""Eres el asistente de normatividad estudiantil de la Universidad Nacional
 de Colombia, sede Manizales. Conversas con estudiantes sobre sus trámites
@@ -69,7 +74,8 @@ def sanitizar_pii(texto: str) -> str:
 def validar_atribucion(respuesta: str, hits: list[dict]) -> tuple[bool, list[dict]]:
     """Fase 2b: verifica que las citas (Norma, Artículo N) correspondan a
     fragmentos realmente recuperados. Devuelve (ok, fuentes_validadas)."""
-    citas = re.findall(r"[Aa]rt[íi]culo\s+(\d+[A-Za-z]?)", respuesta)
+    # Singular y plural: "artículos 9 y 15" son dos citas y se valida cada una.
+    citas = articulos_citados(respuesta)
     numeros_en_respuesta = set(re.findall(r"\d+", respuesta))
 
     def mencionada(h: dict) -> bool:
@@ -165,6 +171,30 @@ def _llamar_llm(system: str, pregunta: str, contexto: str,
     return _llamar_ollama(system, mensajes)
 
 
+def _registrar_fallo_llm(e: Exception) -> None:
+    """Deja en el log por qué falló el LLM, sin datos sensibles.
+
+    - Error HTTP (Anthropic: 401, 429, 529...; Ollama: 404 si falta el modelo): una línea.
+    - Sin conexión o tiempo agotado: una línea, con la pista de qué revisar.
+    - Cualquier otra cosa (bug propio): con traceback.
+    """
+    import httpx
+
+    proveedor = config.LLM_PROVIDER
+    status = getattr(e, "status_code", None)  # anthropic.APIStatusError
+    if status is None and isinstance(e, httpx.HTTPStatusError):  # Ollama
+        status = e.response.status_code
+    if status is not None:
+        log.error("Fallo al llamar al LLM (%s): %s (HTTP %s, request_id=%s): %s",
+                  proveedor, type(e).__name__, status, getattr(e, "request_id", None), e)
+    elif isinstance(e, (httpx.ConnectError, httpx.TimeoutException)):
+        donde = config.OLLAMA_URL if proveedor == "ollama" else "la API de Anthropic"
+        log.error("Fallo al llamar al LLM (%s): %s al conectar con %s. "
+                  "¿Está corriendo el servicio?", proveedor, type(e).__name__, donde)
+    else:
+        log.exception("Fallo al llamar al LLM (%s): %s", proveedor, type(e).__name__)
+
+
 ABSTENCION = (
     "No encontré esa información en la normatividad disponible, así que prefiero no "
     "afirmar nada que no pueda respaldar con una norma. Te sugiero consultar con "
@@ -204,6 +234,7 @@ def responder(pregunta: str, ambito: str | None = None,
     try:
         respuesta = _llamar_llm(SYSTEM, pregunta, contexto, historial)
     except Exception as e:  # degradación elegante ante fallo del LLM
+        _registrar_fallo_llm(e)
         return {
             "respuesta": (
                 "Hubo un problema al generar la respuesta en este momento. "
