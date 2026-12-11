@@ -34,6 +34,38 @@ def test_atribucion_sin_citas_no_bloquea():
     assert ok is True
 
 
+# --- Citas en plural: cada artículo se valida por separado -----------------
+
+def test_atribucion_plural_valida_cada_articulo_recuperado():
+    ok, fuentes = agent.validar_atribucion(
+        "Lo dicen los artículos 14 y 16 del Acuerdo 008 de 2008.", _hits())
+    assert ok is True
+    assert {f["articulo"] for f in fuentes} == {"14", "16"}
+
+
+def test_atribucion_plural_abreviado_arts():
+    ok, fuentes = agent.validar_atribucion("Ver arts. 14 y 16.", _hits())
+    assert ok is True
+    assert {f["articulo"] for f in fuentes} == {"14", "16"}
+
+
+def test_atribucion_plural_con_articulos_inexistentes_falla():
+    # Antes pasaba como (True, []): la regex no veía el plural.
+    ok, fuentes = agent.validar_atribucion(
+        "Debes mantener 3 créditos (Acuerdo 008 de 2008, artículos 99 y 100).", _hits())
+    assert ok is False
+    assert fuentes == []
+
+
+def test_atribucion_plural_con_un_articulo_inexistente_falla_igual_que_singular():
+    plural = agent.validar_atribucion("Según los artículos 14 y 99, procede...", _hits())
+    singular = agent.validar_atribucion(
+        "Según el artículo 14 y el artículo 99, procede...", _hits())
+    assert plural[0] is False
+    assert plural == singular  # mismo resultado y mismas fuentes (solo el 14)
+    assert [f["articulo"] for f in plural[1]] == ["14"]
+
+
 def test_sanitizar_pii_correo_y_documento():
     s = agent.sanitizar_pii("mi correo es juan@unal.edu.co y mi cédula 1053812345")
     assert "juan@unal.edu.co" not in s

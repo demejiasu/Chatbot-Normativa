@@ -13,6 +13,7 @@ import logging
 import re
 
 from app import config, retriever
+from app.citas import articulos_citados
 
 # Hijo de "uvicorn.error": sale en la consola del servidor con el mismo formato.
 log = logging.getLogger("uvicorn.error").getChild("agent")
@@ -73,7 +74,8 @@ def sanitizar_pii(texto: str) -> str:
 def validar_atribucion(respuesta: str, hits: list[dict]) -> tuple[bool, list[dict]]:
     """Fase 2b: verifica que las citas (Norma, Artículo N) correspondan a
     fragmentos realmente recuperados. Devuelve (ok, fuentes_validadas)."""
-    citas = re.findall(r"[Aa]rt[íi]culo\s+(\d+[A-Za-z]?)", respuesta)
+    # Singular y plural: "artículos 9 y 15" son dos citas y se valida cada una.
+    citas = articulos_citados(respuesta)
     numeros_en_respuesta = set(re.findall(r"\d+", respuesta))
 
     def mencionada(h: dict) -> bool:

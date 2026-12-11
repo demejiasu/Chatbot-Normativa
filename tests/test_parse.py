@@ -84,3 +84,43 @@ def test_chunk_reconoce_articulo_con_mayuscula_inicial():
 def test_preambulo_corta_en_articulo_con_mayuscula_inicial():
     texto = parse.extraer_texto(HTML_ARTICULO_TITULO)
     assert parse.preambulo(texto).strip() == "ACUERDA:"
+
+
+# --- Referencias cruzadas: plural, y solo las de la MISMA norma -------------
+
+def _refs(texto):
+    return {c["articulo"]: set(c["referencias"]) for c in parse.chunk_por_articulo(texto)}
+
+
+def test_referencias_internas_en_plural_008_art_15():
+    texto = ("ARTÍCULO 15. Cancelación de asignaturas.\n"
+             "PARÁGRAFO 2. Los estudiantes que cancelen asignaturas deben mantener inscritas "
+             "al menos las asignaturas con el número mínimo de créditos establecidos en los "
+             "Artículos 9 y 10 de este estatuto.\n")
+    assert _refs(texto)["15"] == {"9", "10"}
+
+
+def test_referencias_internas_listas_y_arts():
+    texto = ("ARTÍCULO 3. Según los artículos 1 y 2 del presente Acuerdo, los artículos "
+             "4, 5 y 6, y los arts. 7 y 8.\n")
+    assert _refs(texto)["3"] == {"1", "2", "4", "5", "6", "7", "8"}
+
+
+def test_referencias_externas_se_descartan_340_art_8():
+    texto = ("ARTÍCULO 8. Cancelaciones de asignaturas. Autorizar excepción a los artículos "
+             "15 y 16 del Acuerdo 8 de 2008 del Consejo Superior Universitario - Estatuto "
+             "Estudiantil y, en consecuencia, permitir la cancelación libre de asignaturas.\n")
+    assert _refs(texto)["8"] == set()
+
+
+def test_referencias_de_nota_con_rango_y_otra_norma_se_descartan():
+    # El rango "1 a 9" no se resuelve (pendiente); basta con no traer el 1.
+    texto = ("ARTÍCULO 57. Distinciones. Ver arts. 1 a 9, Acuerdo CA 070 de 2009. "
+             "Ver arts. 10 a 17, Acuerdo CA 070 de 2009.\n")
+    assert _refs(texto)["57"] == set()
+
+
+def test_referencias_mezcladas_conservan_solo_las_internas():
+    texto = ("ARTÍCULO 4. Lo dispuesto en los artículos 1 y 3 de la Resolución de Rectoría "
+             "121 de 2010 se aplica junto con el artículo 2 de este Acuerdo.\n")
+    assert _refs(texto)["4"] == {"2"}
