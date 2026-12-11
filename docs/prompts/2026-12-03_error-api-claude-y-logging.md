@@ -1,4 +1,4 @@
-# Diagnóstico del error de /chat y registro en el log · 2026-12-03 · Sneyder
+# Diagnóstico del error de /chat y registro en el log · 2026-12-03 · Equipo
 
 **Objetivo:** averiguar por qué `/chat` respondía "Hubo un problema al generar la respuesta" con 200 OK sin dejar rastro en el servidor, y hacer que ese error quede registrado en el log.
 

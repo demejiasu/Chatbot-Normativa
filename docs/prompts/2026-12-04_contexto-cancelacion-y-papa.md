@@ -1,4 +1,4 @@
-# Qué contexto recibió Claude en dos preguntas reales · 2026-12-04 · Sneyder
+# Qué contexto recibió Claude en dos preguntas reales · 2026-12-04 · Equipo
 
 **Objetivo:** revisar qué fragmentos le pasó el retriever a Claude en dos preguntas que dieron respuestas problemáticas, y verificar contra la norma el error de los créditos mínimos. Solo diagnóstico: sin modificar el repositorio ni `data/normativa.db`, y sin llamar a la API de Claude.
 

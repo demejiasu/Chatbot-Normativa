@@ -1,4 +1,4 @@
-# Crear las tablas al arrancar y /chat sin corpus · 2026-12-03 · Sneyder
+# Crear las tablas al arrancar y /chat sin corpus · 2026-12-03 · Equipo
 
 **Objetivo:** que la app cree las tablas al arrancar, para que `/health` y `/chat` no fallen con la base vacía, y que `/chat` responda con un mensaje claro cuando no hay normas cargadas.
 

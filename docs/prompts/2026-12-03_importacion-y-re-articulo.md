@@ -1,4 +1,4 @@
-# Importación manual de las 30 normas y ajuste de RE_ARTICULO · 2026-12-03 · Sneyder
+# Importación manual de las 30 normas y ajuste de RE_ARTICULO · 2026-12-03 · Equipo
 
 **Objetivo:** importar las 30 normas guardadas a mano en `data/manual/` y confirmar que el Acuerdo 044 de 2009 se identifica como el 044. Además, corregir que 10 normas quedaran con 0 fragmentos.
 

@@ -1,4 +1,4 @@
-# Citas en plural y referencias cruzadas solo internas · 2026-12-04 · Sneyder
+# Citas en plural y referencias cruzadas solo internas · 2026-12-04 · Equipo
 
 **Objetivo:** corregir los dos fallos del diagnóstico `2026-12-04_contexto-cancelacion-y-papa.md`:
 1. La expansión de contexto no traía el Artículo 10 porque la regex de referencias cruzadas solo tomaba el primer número de "Artículos 9 y 10".

@@ -1,4 +1,4 @@
-# Mascota Berraquito e interfaz (registro retroactivo) · 2026-12-03 · Sneyder
+# Mascota Berraquito e interfaz (registro retroactivo) · 2026-12-03 · Equipo
 
 **Objetivo:** crear una mascota basada en el barranquero, ave símbolo de Manizales, y una interfaz con la imagen de la universidad.
 
@@ -130,18 +130,18 @@ El código completo de la interfaz y una lista breve de lo que debo reemplazar
 o verificar (paleta, tipografía, normas reales).
 
 
-Primera parte del proyecto, de Daniel: el prompt no se conservó.
+Primera parte del proyecto, del equipo: el prompt no se conservó.
 
 **Qué hizo la IA:**
 - Gemini generó la mascota a partir de la foto y luego la versión con alas abiertas.
 - Google Flow generó los clips de video a partir de esas imágenes.
-- [Herramienta usada] generó la carpeta `web/` a partir del prompt de la compañera.
+- [Herramienta usada] generó la carpeta `web/` a partir del prompt del equipo.
 
 **Qué revisamos o corregimos nosotros:**
 - La primera versión de Gemini traía insignias y una tablet con el logo "Manizales guía turístico". Pedimos dejar solo el ave.
 - En la versión con alas abiertas, las alas salían recortadas. Pedimos que se vieran completas.
 - En Flow escribimos el prompt en inglés y con detalles concretos: cámara fija, fondo gris liso, cola de raqueta. El segundo clip se pidió como bucle continuo para usarlo de animación.
-- La compañera exigió en el prompt no inventar acuerdos ni artículos, accesibilidad y un único punto de integración, `responder(pregunta)`.
+- El equipo exigió en el prompt no inventar acuerdos ni artículos, accesibilidad y un único punto de integración, `responder(pregunta)`.
 - Lección: no guardamos todos los prompts de las primeras etapas. Desde ahora cada prompt va a esta bitácora.
 - Pendiente: escudo oficial, paleta y tipografía oficiales, y aval de Unimedios.
 

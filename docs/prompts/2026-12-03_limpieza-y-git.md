@@ -1,4 +1,4 @@
-# Limpieza del estado viejo y punto de partida en git · 2026-12-03 · Sneyder
+# Limpieza del estado viejo y punto de partida en git · 2026-12-03 · Equipo
 
 **Objetivo:** borrar la base y la caché de pruebas anteriores y dejar una rama `ingesta` con un punto de partida limpio, antes de corregir `identificar()`.
 

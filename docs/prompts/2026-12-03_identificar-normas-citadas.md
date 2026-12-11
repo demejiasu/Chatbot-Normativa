@@ -1,4 +1,4 @@
-# Corrección de identificar() e importar() · 2026-12-03 · Sneyder
+# Corrección de identificar() e importar() · 2026-12-03 · Equipo
 
 **Objetivo:** que `identificar()` no confunda una norma con otra que cita en sus considerandos (el Acuerdo 044 de 2009 se identificaba como el 008 de 2008), y que `importar()` no sobrescriba entradas de `data/cache/` sin avisar.
 

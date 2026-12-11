@@ -1,4 +1,4 @@
-# Diagnóstico: el Artículo 15 del Acuerdo 008 sale 4.º en la búsqueda · 2026-12-03 · Sneyder
+# Diagnóstico: el Artículo 15 del Acuerdo 008 sale 4.º en la búsqueda · 2026-12-03 · Equipo
 
 **Objetivo:** entender por qué falla `test_recupera_articulo_de_cancelacion`. El Artículo 15 del Acuerdo 008 de 2008 ("Cancelación de asignaturas") sale 4.º para "¿Cómo cancelo una asignatura?" y la prueba exige que esté entre los 3 primeros. Solo diagnóstico: sin modificar el repositorio, la base ni la prueba.
 

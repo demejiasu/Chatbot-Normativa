@@ -1,4 +1,4 @@
-# [Tema corto] · AAAA-MM-DD · [Nombre del integrante]
+# [Tema corto] · AAAA-MM-DD · Equipo
 
 **Objetivo:** qué queríamos lograr.
 
