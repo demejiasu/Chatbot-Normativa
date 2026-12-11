@@ -85,13 +85,43 @@ class _ErrorAPI(Exception):
     request_id = "req_prueba123"
 
 
-def _preparar_fallo(monkeypatch, excepcion):
+def _preparar_fallo(monkeypatch, excepcion, proveedor="claude"):
+    # Fija el proveedor: el valor por defecto (ollama) no debe depender del .env.
+    monkeypatch.setattr(agent.config, "LLM_PROVIDER", proveedor)
     monkeypatch.setattr(agent.config, "ANTHROPIC_API_KEY", CLAVE_FALSA)
     monkeypatch.setattr(agent.retriever, "recuperar", lambda *a, **k: _hits())
 
     def falla(*a, **k):
         raise excepcion
-    monkeypatch.setattr(agent, "_llamar_claude", falla)
+    monkeypatch.setattr(agent, f"_llamar_{proveedor}", falla)
+
+
+def test_error_http_de_ollama_se_registra_en_una_linea(monkeypatch, caplog):
+    import httpx
+    req = httpx.Request("POST", "http://localhost:11434/api/chat")
+    resp = httpx.Response(404, request=req)
+    err = httpx.HTTPStatusError("model 'llama3' not found", request=req, response=resp)
+    _preparar_fallo(monkeypatch, err, proveedor="ollama")
+    with caplog.at_level(logging.ERROR, logger="uvicorn.error.agent"):
+        r = agent.responder("¿Cómo cancelo una asignatura?")
+    assert r["respuesta"].startswith("Hubo un problema")
+    registros = [x for x in caplog.records if x.name == "uvicorn.error.agent"]
+    assert len(registros) == 1
+    msg = registros[0].getMessage()
+    assert "(ollama)" in msg and "HTTP 404" in msg
+    assert registros[0].exc_info is None
+
+
+def test_ollama_apagado_se_registra_sin_traceback(monkeypatch, caplog):
+    import httpx
+    _preparar_fallo(monkeypatch, httpx.ConnectError("Connection refused"), proveedor="ollama")
+    with caplog.at_level(logging.ERROR, logger="uvicorn.error.agent"):
+        agent.responder("¿Cómo cancelo una asignatura?")
+    registros = [x for x in caplog.records if x.name == "uvicorn.error.agent"]
+    assert len(registros) == 1
+    msg = registros[0].getMessage()
+    assert "ConnectError" in msg and agent.config.OLLAMA_URL in msg
+    assert registros[0].exc_info is None
 
 
 def test_error_de_api_se_registra_en_el_log(monkeypatch, caplog):

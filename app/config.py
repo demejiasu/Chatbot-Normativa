@@ -11,7 +11,25 @@ load_dotenv()
 ROOT = Path(__file__).resolve().parent.parent
 
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
-CLAUDE_MODEL = os.getenv("CLAUDE_MODEL", "claude-3-5-haiku-20241022")
+CLAUDE_MODEL = os.getenv("CLAUDE_MODEL", "claude-haiku-4-5-20251001")
+
+# Proveedor del LLM: "ollama" (local, sin clave) o "claude" (API de Anthropic).
+LLM_PROVIDER = os.getenv("LLM_PROVIDER", "ollama").strip().lower()
+OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434").rstrip("/")
+OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3")
+# Segundos máximos de espera por respuesta (en CPU un modelo de 8B puede tardar).
+OLLAMA_TIMEOUT_SEG = float(os.getenv("OLLAMA_TIMEOUT_SEG", "600"))
+
+
+def llm_disponible() -> bool:
+    """True si el proveedor configurado tiene lo necesario para generar texto."""
+    if LLM_PROVIDER == "claude":
+        return bool(ANTHROPIC_API_KEY)
+    return LLM_PROVIDER == "ollama"
+
+
+def modelo_activo() -> str:
+    return CLAUDE_MODEL if LLM_PROVIDER == "claude" else OLLAMA_MODEL
 
 DB_PATH = ROOT / os.getenv("DB_PATH", "data/normativa.db")
 CACHE_DIR = ROOT / "data" / "cache"

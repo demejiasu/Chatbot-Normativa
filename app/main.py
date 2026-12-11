@@ -15,8 +15,8 @@ from pydantic import BaseModel
 
 from app import agent, config, db
 
-# Respuesta de /chat cuando la base no tiene normas cargadas: no se llama a
-# Claude, porque sin fragmentos no hay base normativa para responder.
+# Respuesta de /chat cuando la base no tiene normas cargadas: no se llama al
+# LLM, porque sin fragmentos no hay base normativa para responder.
 SIN_CORPUS = (
     "Todavía no tengo normas cargadas, así que no puedo responderte con base en "
     "la normativa. Mientras tanto, consulta en la "
@@ -54,8 +54,9 @@ def health() -> dict:
     return {
         "status": "ok",
         "fragmentos": db.contar_fragmentos(),
-        "modelo": config.CLAUDE_MODEL,
-        "api_key_configurada": bool(config.ANTHROPIC_API_KEY),
+        "proveedor_llm": config.LLM_PROVIDER,
+        "modelo": config.modelo_activo(),
+        "llm_disponible": config.llm_disponible(),
     }
 
 

@@ -46,6 +46,16 @@ def identificar(html: str) -> dict | None:
     desempata cuando el mismo tipo/número/año coincide en la misma posición
     (p. ej. un Acuerdo 001 de 2009 del CSU y otro del Consejo Académico).
     """
+    # 1) Lo más fiable: el navegador anota la URL de origen al guardar la página
+    #    ("<!-- saved from url=(NN)https://...doc.jsp?d_i=NNN -->").
+    m = re.search(r"saved from url=\(\d+\)\S*?[?&]d_i=(\d+)", html[:2000])
+    if m:
+        por_id = {e["d_i"]: e for e in SEED}
+        if m.group(1) in por_id:
+            return por_id[m.group(1)]
+    # 2) Respaldo: el título de la norma en el encabezado. Muchas normas citan
+    #    otras (p. ej. el Acuerdo 008 de 2008) en su preámbulo, así que gana la
+    #    mención que aparece PRIMERO, no la primera entrada del SEED que coincida.
     encabezado = _normaliza(parse.preambulo(parse.extraer_texto(html))[:3000])
     candidatos = []
     for entry in SEED:

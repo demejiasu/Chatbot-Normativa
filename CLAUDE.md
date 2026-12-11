@@ -10,7 +10,9 @@ La mascota es **Berraquito** (el barranquero, ave símbolo de Manizales). Siempr
 "Berraquito". "El barranquero" solo se menciona una vez, en el saludo del chat.
 
 ## Stack y estructura
-- Python 3.11+ con FastAPI. Modelo de Claude configurable en `.env` (`CLAUDE_MODEL`).
+- Python 3.11+ con FastAPI. LLM elegible en `.env` con `LLM_PROVIDER`: `ollama` (local,
+  `OLLAMA_MODEL`; es el valor por defecto si falta) o `claude` (`ANTHROPIC_API_KEY`,
+  `CLAUDE_MODEL`). Cada integrante debe escribirlo explícito en su `.env`.
 - `app/`: `main.py` (API), `agent.py` (prompt y validación de citas), `retriever.py` (búsqueda
   híbrida), `db.py` (SQLite + sqlite-vec + FTS5), `embeddings.py`, `config.py`.
 - `ingestion/`: `fetch.py`, `parse.py` (divide por artículo), `run.py` (lista SEED de normas),
